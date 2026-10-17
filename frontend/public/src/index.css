@@ -2,6 +2,7 @@
 @import "./styles/theme-public.css";
 @import "./styles/theme-admin.css";
 @import "./styles/boot.css";
+@import "./styles/view-transitions.css";
 
 *,
 *::before,

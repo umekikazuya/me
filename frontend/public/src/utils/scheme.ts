@@ -1,3 +1,5 @@
+import { withViewTransition } from './view-transition.js'
+
 const SCHEME_KEY = 'me.scheme'
 
 export type Scheme = 'light' | 'dark'
@@ -11,12 +13,18 @@ export function currentScheme(): Scheme {
     : 'light'
 }
 
-/** ライト/ダークを切り替えて保存する。 */
-export function toggleScheme(): Scheme {
-  const next: Scheme = currentScheme() === 'dark' ? 'light' : 'dark'
-  document.documentElement.setAttribute('data-scheme', next)
+/** 指定のテーマにして保存する。 */
+export function setScheme(next: Scheme): Scheme {
+  void withViewTransition('scheme', () => {
+    document.documentElement.setAttribute('data-scheme', next)
+  })
   try {
     localStorage.setItem(SCHEME_KEY, next)
   } catch {}
   return next
+}
+
+/** ライト/ダークを切り替えて保存する。 */
+export function toggleScheme(): Scheme {
+  return setScheme(currentScheme() === 'dark' ? 'light' : 'dark')
 }

@@ -2,6 +2,8 @@ import { css, html, LitElement } from 'lit'
 import { customElement, property } from 'lit/decorators.js'
 import type { RouteShellElement } from './route-shell.js'
 import { playLeaveTransition, routeShellStyles } from './route-shell.js'
+import './command-line.js'
+import './help-dialog.js'
 import './status-line.js'
 
 @customElement('app-public-shell')
@@ -20,6 +22,8 @@ export class AppPublicShell extends LitElement implements RouteShellElement {
         </main>
       </div>
       <status-line .path=${this.path}></status-line>
+      <command-line></command-line>
+      <help-dialog></help-dialog>
     `
   }
 

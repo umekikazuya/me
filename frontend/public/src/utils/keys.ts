@@ -10,7 +10,7 @@ function isTyping(e: KeyboardEvent): boolean {
   )
 }
 
-/** j/k/g/G で行移動、t でテーマ切替。入力中と修飾キー付きは無視する。 */
+/** j/k/g/G で行移動、t でテーマ切替、: でコマンドライン、? でヘルプ。入力中と修飾キー付きは無視する。 */
 export function setupKeys(): () => void {
   const bindings: Record<string, () => void> = {
     j: () => moveCursor('next'),
@@ -18,6 +18,8 @@ export function setupKeys(): () => void {
     g: () => moveCursor('first'),
     G: () => moveCursor('last'),
     t: () => toggleScheme(),
+    ':': () => window.dispatchEvent(new Event('me:command')),
+    '?': () => window.dispatchEvent(new Event('me:help')),
   }
   const repeatable = new Set(['j', 'k'])
 

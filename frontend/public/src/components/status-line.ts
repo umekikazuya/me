@@ -120,6 +120,7 @@ export class StatusLine extends LitElement {
       bottom: 0;
       z-index: 100;
       display: block;
+      view-transition-name: statusline;
       background: var(--color-bg-deep);
       padding-bottom: env(safe-area-inset-bottom, 0px);
       font-family: var(--font-mono);
