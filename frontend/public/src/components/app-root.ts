@@ -8,6 +8,10 @@ import { ProfileRepository } from '../domain/ProfileRepository.js'
 import { initGA, trackPageView } from '../utils/analytics.js'
 import { runBoot } from '../utils/boot.js'
 import { setupKeys } from '../utils/keys.js'
+import {
+  supportsViewTransition,
+  withViewTransition,
+} from '../utils/view-transition.js'
 import '../pages/page-about.js'
 import '../pages/page-articles.js'
 import '../pages/page-not-found.js'
@@ -74,9 +78,7 @@ export class AppRoot extends LitElement {
 
     this.teardownVisualEffects()
 
-    this.cleanups.push(
-      setupKeys((path) => void this.navigateWithTransition(path)),
-    )
+    this.cleanups.push(setupKeys())
     this.cleanups.push(this.setupNavigation())
   }
 
@@ -103,14 +105,35 @@ export class AppRoot extends LitElement {
       if (!anchor) return
 
       e.preventDefault()
-      if (!this.isReducedMotion()) {
-        const ready = await this.playTransition()
-        if (!ready) return
-      }
-      await this.navigate(anchor)
+      if (anchor.href === location.href) return
+      await this.go(new URL(anchor.href).pathname)
+    }
+    const onRequest = (e: Event) => {
+      void this.go((e as CustomEvent<{ path: string }>).detail.path)
     }
     this.shadowRoot?.addEventListener('click', onClick)
-    return () => this.shadowRoot?.removeEventListener('click', onClick)
+    window.addEventListener('app-navigate', onRequest)
+    return () => {
+      this.shadowRoot?.removeEventListener('click', onClick)
+      window.removeEventListener('app-navigate', onRequest)
+    }
+  }
+
+  /** View Transition があれば使い、なければ従来のフェードで遷移する。 */
+  private async go(pathname: string) {
+    if (pathname === this.currentPath) return
+    if (supportsViewTransition()) {
+      await withViewTransition('route', async () => {
+        await this.navigateToPath(pathname)
+        await this.updateComplete
+      })
+      return
+    }
+    if (!this.isReducedMotion()) {
+      const ready = await this.playTransition()
+      if (!ready) return
+    }
+    await this.navigateToPath(pathname)
   }
 
   private shouldPreventNavigation(e: Event) {
@@ -144,20 +167,6 @@ export class AppRoot extends LitElement {
       'app-public-shell',
     ) as RouteShellElement | null
     return shell ? await shell.playLeaveTransition() : true
-  }
-
-  private async navigateWithTransition(pathname: string) {
-    if (pathname === this.currentPath) return
-    if (!this.isReducedMotion()) {
-      const ready = await this.playTransition()
-      if (!ready) return
-    }
-    await this.navigateToPath(pathname)
-  }
-
-  private async navigate(anchor: HTMLAnchorElement) {
-    if (anchor.href === location.href) return
-    await this.navigateToPath(new URL(anchor.href).pathname)
   }
 
   private async navigateToPath(pathname: string, replace = false) {

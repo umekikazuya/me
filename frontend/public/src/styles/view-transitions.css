@@ -1,0 +1,54 @@
+/* biome-ignore-all lint/correctness/noUnknownTypeSelector: View Transition の疑似要素を未サポート */
+
+::view-transition-group(statusline) {
+  animation: none;
+}
+
+html:active-view-transition-type(route)::view-transition-old(root) {
+  animation: vt-fade-out 0.16s ease both;
+}
+
+html:active-view-transition-type(route)::view-transition-new(root) {
+  animation: vt-rise-in 0.32s var(--easing-rise) both;
+}
+
+html:active-view-transition-type(scheme)::view-transition-old(root),
+html:active-view-transition-type(scheme)::view-transition-old(statusline) {
+  animation: none;
+}
+
+html:active-view-transition-type(scheme)::view-transition-new(statusline) {
+  animation: vt-late 0.5s step-end both;
+}
+
+html:active-view-transition-type(scheme)::view-transition-new(root) {
+  animation: vt-scanline 0.5s steps(24, end) both;
+}
+
+@keyframes vt-late {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes vt-scanline {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
